@@ -1,0 +1,45 @@
+﻿# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# More IDE / tooling files (from GitHub VisualStudio template)
+*.rsuser
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.DotSettings.user
+.vscode/*
+.fleet/
+.ionide/
+_ReSharper*/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.log
+*.pdb
