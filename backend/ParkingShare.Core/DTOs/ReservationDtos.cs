@@ -78,6 +78,7 @@ public class ReservationResponse
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
 
+    /// <summary>Total price in euro (EUR), calculated and stored by the server.</summary>
     public decimal TotalPrice { get; set; }
 
     /// <summary>Confirmed, Cancelled (or Pending/Completed, which this stage does not use).</summary>

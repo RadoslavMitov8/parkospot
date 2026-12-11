@@ -6,7 +6,7 @@ import { Field } from '../components/Field'
 import { ParkingCard } from '../components/ParkingCard'
 import { useApiData } from '../hooks/useApiData'
 import { translateError } from '../utils/errors'
-import { parseDecimal } from '../utils/format'
+import { CURRENCY_SYMBOL, parseDecimal } from '../utils/format'
 
 type Sort = 'newest' | 'priceAsc' | 'priceDesc'
 
@@ -50,10 +50,10 @@ export function ParkingListPage() {
         <Field id="search" label="Търсене по име или адрес">
           <input id="search" type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="напр. Витошка" />
         </Field>
-        <Field id="minPrice" label="Цена от (€/час)">
+        <Field id="minPrice" label={`Цена от (${CURRENCY_SYMBOL}/час)`}>
           <input id="minPrice" type="text" inputMode="decimal" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
         </Field>
-        <Field id="maxPrice" label="Цена до (€/час)">
+        <Field id="maxPrice" label={`Цена до (${CURRENCY_SYMBOL}/час)`}>
           <input id="maxPrice" type="text" inputMode="decimal" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
         </Field>
         <Field id="sort" label="Подреждане">

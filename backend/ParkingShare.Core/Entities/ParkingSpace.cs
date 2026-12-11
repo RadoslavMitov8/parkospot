@@ -9,6 +9,7 @@ public class ParkingSpace
     public string Address { get; set; } = string.Empty;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
+    /// <summary>Price per hour in euro (EUR), the only currency the application supports.</summary>
     public decimal HourlyPrice { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

@@ -12,6 +12,7 @@ public class Reservation
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
 
+    /// <summary>Total price in euro (EUR), calculated and stored by the server.</summary>
     public decimal TotalPrice { get; set; }
     public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

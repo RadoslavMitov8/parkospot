@@ -8,7 +8,7 @@ import { fieldAria } from '../components/fieldAria'
 import { useApiData } from '../hooks/useApiData'
 import type { ParkingSpace } from '../types/api'
 import { isNotFound, translateError } from '../utils/errors'
-import { mapLink } from '../utils/format'
+import { CURRENCY_SYMBOL, mapLink } from '../utils/format'
 import { splitCoordinatePair, validateSpaceForm } from '../utils/spaceValidation'
 import type { SpaceFormErrors, SpaceFormValues } from '../utils/spaceValidation'
 
@@ -114,7 +114,7 @@ function SpaceForm({ space }: { space?: ParkingSpace }) {
         <Field id="description" label="Описание (по избор)" hint="Покрито ли е, как се влиза, размер на мястото, ограничения." error={errors.description}>
           <textarea id="description" value={values.description} onChange={(e) => set('description', e.target.value)} maxLength={2000} {...fieldAria('description', true, errors.description)} />
         </Field>
-        <Field id="hourlyPrice" label="Цена на час (€)" hint="От 0,01 до 10 000, най-много 2 цифри след запетаята." error={errors.hourlyPrice}>
+        <Field id="hourlyPrice" label={`Цена на час (${CURRENCY_SYMBOL})`} hint="От 0,01 до 10 000, най-много 2 цифри след запетаята." error={errors.hourlyPrice}>
           <input id="hourlyPrice" type="text" inputMode="decimal" value={values.hourlyPrice} onChange={(e) => set('hourlyPrice', e.target.value)} {...fieldAria('hourlyPrice', true, errors.hourlyPrice)} />
         </Field>
 

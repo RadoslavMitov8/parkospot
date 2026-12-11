@@ -1,8 +1,12 @@
 import type { DayName } from '../types/api'
 
-const priceFormatter = new Intl.NumberFormat('bg-BG', { style: 'currency', currency: 'EUR' })
+/** ParkingShare supports one currency: the euro. The backend stores plain decimal amounts (no currency code). */
+export const CURRENCY = 'EUR'
+export const CURRENCY_SYMBOL = '€'
 
-/** Formats an amount of money. The backend does not define a currency, so the UI shows euro. */
+const priceFormatter = new Intl.NumberFormat('bg-BG', { style: 'currency', currency: CURRENCY })
+
+/** Formats an amount in euro, e.g. "4,00 €". Every price in the UI goes through this function. */
 export function formatPrice(value: number): string {
   return priceFormatter.format(value)
 }
