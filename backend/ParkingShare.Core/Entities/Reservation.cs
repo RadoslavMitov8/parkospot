@@ -16,6 +16,9 @@ public class Reservation
     public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    // Set when the reservation is cancelled. The row is kept for history.
+    public DateTime? CancelledAt { get; set; }
+
     public ParkingSpace? ParkingSpace { get; set; }
     public ApplicationUser? Driver { get; set; }
     public Review? Review { get; set; }
