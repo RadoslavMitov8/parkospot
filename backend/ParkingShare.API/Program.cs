@@ -175,6 +175,27 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+// Development helper: dotnet run --project ParkingShare.API -- --seed-demo
+// Applies pending migrations, then adds the labelled demonstration data. Never runs at normal startup.
+if (args.Contains("--seed-demo"))
+{
+    await using var seedScope = app.Services.CreateAsyncScope();
+    if (app.Environment.IsDevelopment())
+        await seedScope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+
+    var seeded = await DemoDataSeeder.SeedAsync(
+        seedScope.ServiceProvider, builder.Configuration["Demo:Password"], app.Environment.IsDevelopment());
+
+    Console.WriteLine($"Demo data ready: {seeded.SpacesCreated} parking space(s) and {seeded.ReservationsCreated} reservation(s) added.");
+    Console.WriteLine($"  Owner : {seeded.OwnerEmail}");
+    Console.WriteLine($"  Driver: {seeded.DriverEmail}");
+    if (seeded.Password is not null)
+        Console.WriteLine($"  Password{(seeded.PasswordWasGenerated ? " (generated, shown only now)" : "")}: {seeded.Password}");
+    else
+        Console.WriteLine("  The accounts already existed; their password is unchanged.");
+    return;
+}
+
 app.Run();
 
 // Makes Program visible to the test project.
