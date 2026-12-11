@@ -49,3 +49,8 @@ export function translateError(error: unknown, context: ErrorContext = 'general'
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404
 }
+
+/** Bulgarian text for a reason code returned by the quote endpoint (e.g. "Overlap"). */
+export function translateReason(code: string | null): string {
+  return (code && CODE_MESSAGES[code]) || 'Паркоместото не е налично за избрания период.'
+}
