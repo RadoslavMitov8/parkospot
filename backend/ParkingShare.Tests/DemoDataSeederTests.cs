@@ -53,7 +53,7 @@ public class DemoDataSeederTests
 
         var spaces = await db.ParkingSpaces.Where(p => p.OwnerId == owner.Id).ToListAsync();
         Assert.Equal(7, spaces.Count);
-        Assert.All(spaces, s => Assert.Contains("Демонстрационни данни", s.Description));
+        Assert.All(spaces, s => Assert.StartsWith(DemoDataSeeder.DemoNote, s.Description)); // label first: stays visible in shortened cards
         Assert.Equal(spaces.Count, spaces.Select(s => s.Title).Distinct().Count());
         Assert.True(spaces.Select(s => s.HourlyPrice).Distinct().Count() >= 5, "prices should differ");
         Assert.All(spaces, s => Assert.InRange(s.Latitude, 42.6, 42.75)); // Sofia

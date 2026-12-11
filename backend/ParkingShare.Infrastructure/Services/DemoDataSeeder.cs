@@ -30,7 +30,10 @@ public static class DemoDataSeeder
 {
     public const string OwnerEmail = "demo.owner@parkingshare.example";
     public const string DriverEmail = "demo.driver@parkingshare.example";
-    public const string DemoNote = "Демонстрационни данни - не е реална обява.";
+    public const string DemoNote = "Демонстрационни данни";
+
+    // The label comes first so it stays visible when a list card shortens the description.
+    private static string DescriptionOf(DemoSpace demo) => $"{DemoNote}: {demo.Description}";
 
     private record Window(string From, string To, DayOfWeek[] Days);
 
@@ -97,15 +100,24 @@ public static class DemoDataSeeder
         var created = new List<ParkingSpaceResponse>();
         foreach (var demo in Spaces)
         {
-            var existing = await db.ParkingSpaces.AsNoTracking()
+            var existing = await db.ParkingSpaces
                 .FirstOrDefaultAsync(p => p.OwnerId == owner.Id && p.Title == demo.Title);
-            if (existing is not null) continue;
+            if (existing is not null)
+            {
+                // Keep earlier seeded records in the current label format.
+                if (existing.Description != DescriptionOf(demo))
+                {
+                    existing.Description = DescriptionOf(demo);
+                    await db.SaveChangesAsync();
+                }
+                continue;
+            }
 
             var space = await spacesService.CreateAsync(owner.Id, new ParkingSpaceRequest
             {
                 Title = demo.Title,
                 Address = demo.Address,
-                Description = $"{demo.Description} ({DemoNote})",
+                Description = DescriptionOf(demo),
                 Latitude = demo.Lat,
                 Longitude = demo.Lon,
                 HourlyPrice = demo.Price
