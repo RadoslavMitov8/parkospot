@@ -358,7 +358,7 @@ public class ReservationTests : IClassFixture<TestWebAppFactory>
         Assert.DoesNotContain("res-driver17@test.com", raw);          // no email
         Assert.DoesNotContain("driverId", raw, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(HttpStatusCode.Forbidden, (await driver.GetAsync("/api/reservations/owner")).StatusCode);
-        Assert.Contains(await otherOwner.GetFromJsonAsync<List<ReservationResponse>>("/api/reservations/owner"), r => r.Id == theirs.Id);
+        Assert.Contains((await otherOwner.GetFromJsonAsync<List<ReservationResponse>>("/api/reservations/owner"))!, r => r.Id == theirs.Id);
     }
 
     [Fact]

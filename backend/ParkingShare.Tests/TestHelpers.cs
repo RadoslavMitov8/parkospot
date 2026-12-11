@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net.Http.Json;
 using ParkingShare.Core.DTOs;
 
@@ -25,7 +26,7 @@ public static class TestHelpers
 
     /// <summary>Registers a user and returns a client that sends the user's JWT.</summary>
     public static async Task<(HttpClient Client, AuthResponse Auth)> RegisterAndAuthorize(
-        TestWebAppFactory factory, string email, string role)
+        WebApplicationFactory<Program> factory, string email, string role)
     {
         var client = factory.CreateClient();
         var response = await client.PostAsJsonAsync("/api/auth/register", NewUser(email, role));
