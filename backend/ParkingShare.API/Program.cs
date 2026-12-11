@@ -66,6 +66,7 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IParkingSpaceService, ParkingSpaceService>();
 
 // Allow the Vite dev server to call the API. Extra origins can be added with Cors:AllowedOrigins.
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
