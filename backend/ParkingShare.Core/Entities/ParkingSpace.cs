@@ -11,6 +11,7 @@ public class ParkingSpace
     public double Longitude { get; set; }
     public decimal HourlyPrice { get; set; }
     public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ApplicationUser? Owner { get; set; }
     public ICollection<AvailabilitySchedule> AvailabilitySchedules { get; set; } = new List<AvailabilitySchedule>();

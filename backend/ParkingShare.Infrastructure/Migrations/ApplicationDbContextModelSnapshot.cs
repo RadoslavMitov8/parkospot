@@ -17,7 +17,7 @@ namespace ParkingShare.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.33")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -276,6 +276,9 @@ namespace ParkingShare.Infrastructure.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -304,6 +307,8 @@ namespace ParkingShare.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IsActive");
+
                     b.HasIndex("OwnerId");
 
                     b.HasIndex("Latitude", "Longitude");
@@ -311,6 +316,10 @@ namespace ParkingShare.Infrastructure.Migrations
                     b.ToTable("ParkingSpaces", t =>
                         {
                             t.HasCheckConstraint("CK_ParkingSpaces_HourlyPrice", "[HourlyPrice] >= 0");
+
+                            t.HasCheckConstraint("CK_ParkingSpaces_Latitude", "[Latitude] BETWEEN -90 AND 90");
+
+                            t.HasCheckConstraint("CK_ParkingSpaces_Longitude", "[Longitude] BETWEEN -180 AND 180");
                         });
                 });
 

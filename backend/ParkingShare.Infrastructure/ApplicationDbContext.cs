@@ -41,7 +41,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.HasIndex(p => p.OwnerId);
             e.HasIndex(p => new { p.Latitude, p.Longitude });
 
-            e.ToTable(t => t.HasCheckConstraint("CK_ParkingSpaces_HourlyPrice", "[HourlyPrice] >= 0"));
+            e.HasIndex(p => p.IsActive);
+
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_ParkingSpaces_HourlyPrice", "[HourlyPrice] >= 0");
+                t.HasCheckConstraint("CK_ParkingSpaces_Latitude", "[Latitude] BETWEEN -90 AND 90");
+                t.HasCheckConstraint("CK_ParkingSpaces_Longitude", "[Longitude] BETWEEN -180 AND 180");
+            });
         });
 
         builder.Entity<AvailabilitySchedule>(e =>
