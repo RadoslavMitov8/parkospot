@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ParkingShare.Core.DTOs;
 using ParkingShare.Core.Entities;
+using ParkingShare.Core.Enums;
 using ParkingShare.Core.Exceptions;
 using ParkingShare.Core.Interfaces;
 
@@ -10,7 +11,13 @@ public class ParkingSpaceService : IParkingSpaceService
 {
     private readonly ApplicationDbContext _db;
 
-    public ParkingSpaceService(ApplicationDbContext db) => _db = db;
+    private readonly TimeProvider _time;
+
+    public ParkingSpaceService(ApplicationDbContext db, TimeProvider time)
+    {
+        _db = db;
+        _time = time;
+    }
 
     public async Task<IReadOnlyList<ParkingSpaceResponse>> GetActiveAsync()
     {
@@ -62,23 +69,46 @@ public class ParkingSpaceService : IParkingSpaceService
         return ToResponse(space);
     }
 
-    public async Task<ParkingSpaceResponse> UpdateAsync(int id, string userId, bool isAdmin, ParkingSpaceRequest request)
+    public Task<ParkingSpaceResponse> UpdateAsync(int id, string userId, bool isAdmin, ParkingSpaceRequest request)
+        => SpaceLocking.RunAsync(_db, id, async () =>
+        {
+            var space = await FindForModificationAsync(id, userId, isAdmin);
+
+            if (request.IsActive == false && space.IsActive)
+                await EnsureNoFutureReservationsAsync(id);
+
+            Apply(space, request);
+            if (request.IsActive.HasValue)
+                space.IsActive = request.IsActive.Value;
+
+            // Reservations keep the price they were booked with, so changing HourlyPrice is safe.
+            await _db.SaveChangesAsync();
+            return ToResponse(space);
+        });
+
+    public Task DeactivateAsync(int id, string userId, bool isAdmin)
+        => SpaceLocking.RunAsync(_db, id, async () =>
+        {
+            var space = await FindForModificationAsync(id, userId, isAdmin);
+            await EnsureNoFutureReservationsAsync(id);
+
+            space.IsActive = false; // never a hard delete: reservations reference the space
+            await _db.SaveChangesAsync();
+        });
+
+    // Policy: a space with upcoming or running active reservations cannot be deactivated; cancel them first.
+    private async Task EnsureNoFutureReservationsAsync(int id)
     {
-        var space = await FindForModificationAsync(id, userId, isAdmin);
+        var now = _time.GetUtcNow().UtcDateTime;
+        var hasFuture = await _db.Reservations.AnyAsync(r =>
+            r.ParkingSpaceId == id
+            && (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Confirmed)
+            && r.EndTime > now);
 
-        Apply(space, request);
-        if (request.IsActive.HasValue)
-            space.IsActive = request.IsActive.Value;
-
-        await _db.SaveChangesAsync();
-        return ToResponse(space);
-    }
-
-    public async Task DeactivateAsync(int id, string userId, bool isAdmin)
-    {
-        var space = await FindForModificationAsync(id, userId, isAdmin);
-        space.IsActive = false; // never a hard delete: reservations reference the space
-        await _db.SaveChangesAsync();
+        if (hasFuture)
+            throw new ConflictException(
+                "This parking space has upcoming reservations. Cancel them before deactivating the space.",
+                "ExistingReservations");
     }
 
     // Loads a tracked space and enforces ownership: 404 if it does not exist, 403 if it belongs to someone else.
