@@ -58,8 +58,46 @@ Protected requests send `Authorization: Bearer <token>`. Errors are JSON: `{ "er
 | PUT | `/api/parking-spaces/{id}` | own space (Owner) or Admin |
 | DELETE | `/api/parking-spaces/{id}` (deactivates) | own space (Owner) or Admin |
 
+| GET | `/api/parking-spaces/{id}/availability` | public (inactive space: owner/admin only) |
+| POST / PUT / DELETE | `/api/parking-spaces/{id}/availability[/{scheduleId}]` | own space (Owner) or Admin |
+| POST | `/api/reservations/check-availability`, `/api/reservations/quote` | public |
+| POST | `/api/reservations` | any signed-in user (not for their own space) |
+| GET | `/api/reservations/{id}` | the driver, the space owner, or Admin |
+| GET | `/api/reservations/my` | any signed-in user |
+| GET | `/api/reservations/owner` | Owner, Admin (reservations of their own spaces) |
+| POST | `/api/reservations/{id}/cancel` | the driver, the space owner, or Admin |
+
 Admin accounts cannot be registered through the API.
+
+### Reservation rules
+- **Lifecycle:** a created reservation is `Confirmed` immediately (no approval step, no payments). `Cancelled` keeps the row for history. Only `Pending`/`Confirmed` block a time slot; cancelled ones never do.
+- **Cancellation:** allowed only before the reservation starts (409 afterwards or if already cancelled).
+- **Overlap:** half-open intervals `[start, end)`: a booking ending at 12:00 does not conflict with one starting at 12:00. Conflict test: `existing.Start < new.End AND existing.End > new.Start`.
+- **Duration:** 30 minutes to 7 days; start must be in the future.
+- **Price:** calculated only on the server: `hourlyPrice × exact duration in hours`, `decimal`, rounded to 2 places (half away from zero), e.g. 4.00 × 2h30m = 10.00. The total is stored on the reservation, so later price changes do not affect it. Prices sent by the client are ignored.
+- **Availability changes / deactivation:** an availability period cannot be removed or shrunk, and a space cannot be deactivated, while upcoming active reservations would be affected (409, code `ExistingReservations`). Cancel those reservations first.
+- **Privacy:** reservation responses show the driver only as first name + last initial.
+
+### Date and time policy
+- Reservation times are **UTC** in the database and in all responses (`...Z`).
+- Requests must use ISO 8601 **with `Z` or an offset** (`2030-06-03T10:00:00Z`, `2030-06-03T13:00:00+03:00`). A timestamp without an offset is rejected with 400; the server never guesses a time zone.
+- Weekly availability (`dayOfWeek`, `"HH:mm"`, `"24:00"` allowed for end of day) is **local Europe/Sofia wall-clock time**, including daylight saving time. The server converts a requested UTC period to Sofia time to check it. The availability response includes `"timeZone": "Europe/Sofia"`. Frontend: send `date.toISOString()` and display times with `Intl.DateTimeFormat(..., { timeZone: "Europe/Sofia" })`.
+
+### Concurrency strategy
+Two requests must never book overlapping time on the same space, even on several backend instances. Creating a reservation (and editing availability or deactivating a space) runs inside `SpaceLocking.RunAsync`:
+1. a **SERIALIZABLE transaction** is started;
+2. the parking space row is locked with `UPDLOCK`; a second request for the same space waits here;
+3. availability and overlaps are re-checked and the reservation is inserted;
+4. commit releases the lock; the waiting request now sees the new row and gets **409 Conflict**.
+
+The lock lives in SQL Server, so it also works across processes. A deadlock victim (SQL error 1205) is retried up to 3 times. Verified against real SQL Server: 12 simultaneous identical requests produce exactly 1 reservation (see the test section); with the locking removed the same test creates 12.
 
 ## Test
     cd backend
+    dotnet test
+
+
+Tests that start the API use the EF Core in-memory provider. The tests marked as real SQL Server tests (including the concurrency tests) are skipped unless `PARKINGSHARE_TEST_SQL` is set to a connection string of a **throw-away** database. That database is created by applying the migrations and **deleted afterwards**, so never point it at the development database:
+
+    $env:PARKINGSHARE_TEST_SQL = "Server=127.0.0.1,1433;Database=ParkingShare_IntegrationTests;User Id=sa;Password=<YOUR_PASSWORD>;TrustServerCertificate=True"
     dotnet test
