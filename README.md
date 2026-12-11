@@ -36,7 +36,7 @@ Backend (http://localhost:5138, Swagger at /swagger):
     cd backend
     dotnet run --project ParkingShare.API --launch-profile http
 
-Frontend (http://localhost:5173):
+Frontend (http://localhost:5173, API address in `frontend/.env`, see `frontend/.env.example`; routes, token storage, time zone handling and the browser check `npm run e2e` are described in `frontend/README.md`):
 
     cd frontend
     npm install
