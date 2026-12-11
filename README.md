@@ -80,8 +80,9 @@ Wait about 20 seconds for SQL Server to start. Later: `docker start parkingshare
     dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=127.0.0.1,1433;Database=ParkingShare;User Id=sa;Password=<YOUR_STRONG_PASSWORD>;TrustServerCertificate=True" --project ParkingShare.API
 
     # JWT signing key: any random string of at least 32 characters, for example:
-    $key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
-    dotnet user-secrets set "Jwt:Key" $key --project ParkingShare.API
+    $bytes = New-Object byte[] 48
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String($bytes)) --project ParkingShare.API
 
 Optional settings: `Jwt:Issuer`, `Jwt:Audience`, `Jwt:ExpiryMinutes` (default 120), `Cors:AllowedOrigins` (default `http://localhost:5173` and `http://127.0.0.1:5173`). Environment variables use `__` instead of `:` (for example `Jwt__Key`, `ConnectionStrings__DefaultConnection`) and override user-secrets.
 
