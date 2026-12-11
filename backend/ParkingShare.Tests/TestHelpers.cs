@@ -13,6 +13,16 @@ public static class TestHelpers
         Email = email, Password = Password, FirstName = "Test", LastName = "User", Role = role
     };
 
+    public static async Task<ParkingSpaceResponse> CreateSpace(HttpClient owner, decimal hourlyPrice = 4.00m)
+    {
+        var response = await owner.PostAsJsonAsync("/api/parking-spaces", new ParkingSpaceRequest
+        {
+            Title = "Test space", Address = "1 Test St, Sofia", Latitude = 42.69, Longitude = 23.32, HourlyPrice = hourlyPrice
+        });
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<ParkingSpaceResponse>())!;
+    }
+
     /// <summary>Registers a user and returns a client that sends the user's JWT.</summary>
     public static async Task<(HttpClient Client, AuthResponse Auth)> RegisterAndAuthorize(
         TestWebAppFactory factory, string email, string role)
