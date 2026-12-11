@@ -115,6 +115,7 @@ public class ParkingSpaceService : IParkingSpaceService
         Longitude = p.Longitude,
         HourlyPrice = p.HourlyPrice,
         IsActive = p.IsActive,
-        CreatedAt = p.CreatedAt
+        // SQL Server returns Kind=Unspecified; mark as UTC so JSON gets a "Z" suffix.
+        CreatedAt = DateTime.SpecifyKind(p.CreatedAt, DateTimeKind.Utc)
     };
 }
