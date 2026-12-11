@@ -1,20 +1,13 @@
-﻿using System.Net;
+using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace ParkingShare.Tests;
 
-public class HealthEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests : IClassFixture<TestWebAppFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly TestWebAppFactory _factory;
 
-    public HealthEndpointTests(WebApplicationFactory<Program> factory)
-    {
-        // A dummy connection string is enough: the health endpoint does not touch the database.
-        _factory = factory.WithWebHostBuilder(builder =>
-            builder.UseSetting("ConnectionStrings:DefaultConnection",
-                "Server=localhost;Database=Test;Trusted_Connection=True;TrustServerCertificate=True"));
-    }
+    public HealthEndpointTests(TestWebAppFactory factory) => _factory = factory;
 
     [Fact]
     public async Task GetHealth_ReturnsOkWithHealthyStatus()

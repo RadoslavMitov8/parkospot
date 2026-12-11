@@ -1,0 +1,27 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using ParkingShare.Core.DTOs;
+
+namespace ParkingShare.Tests;
+
+public static class TestHelpers
+{
+    public const string Password = "Passw0rdTest";
+
+    public static RegisterRequest NewUser(string email, string role) => new()
+    {
+        Email = email, Password = Password, FirstName = "Test", LastName = "User", Role = role
+    };
+
+    /// <summary>Registers a user and returns a client that sends the user's JWT.</summary>
+    public static async Task<(HttpClient Client, AuthResponse Auth)> RegisterAndAuthorize(
+        TestWebAppFactory factory, string email, string role)
+    {
+        var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/register", NewUser(email, role));
+        response.EnsureSuccessStatusCode();
+        var auth = (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
+        return (client, auth);
+    }
+}
