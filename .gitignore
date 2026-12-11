@@ -43,3 +43,9 @@ x64/
 x86/
 *.log
 *.pdb
+
+# Generated test artifacts (browser screenshots, reports)
+frontend/e2e/screenshots/
+frontend/test-results/
+frontend/playwright-report/
+*.log
