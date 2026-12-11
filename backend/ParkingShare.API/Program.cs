@@ -110,6 +110,20 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// Make sure the Driver/Owner/Admin roles exist. A failure (e.g. database not reachable yet) is only logged;
+// registration still creates a missing role as a fallback.
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    try
+    {
+        await RoleSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Could not seed roles at startup.");
+    }
+}
+
 // Central error handling: business exceptions become 400/401/403/404/409, anything else a generic 500.
 // Internal exception details are only written to the log, never to the response.
 app.UseExceptionHandler(errorApp =>

@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ParkingShare.Infrastructure.Services;
 using ParkingShare.Core.DTOs;
 using ParkingShare.Core.Enums;
 using ParkingShare.Infrastructure;
@@ -45,6 +47,7 @@ public class RealSqlWebAppFactory : WebApplicationFactory<Program>, IAsyncLifeti
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await db.Database.EnsureDeletedAsync();
         await db.Database.MigrateAsync();
+        await RoleSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>());
     }
 
     async Task IAsyncLifetime.DisposeAsync()
@@ -115,6 +118,26 @@ public class RealSqlServerTests : IClassFixture<RealSqlWebAppFactory>
 
         var ownerList = await owner.GetFromJsonAsync<List<ReservationResponse>>("/api/reservations/owner");
         Assert.Equal(3, ownerList!.Count);
+    }
+
+    [SqlServerFact]
+    public async Task ConcurrentRegistrations_AllSucceed_WithTheirRole()
+    {
+        // Regression test: simultaneous sign-ups used to race when creating the role row.
+        var gate = new TaskCompletionSource();
+        var tasks = Enumerable.Range(0, 15).Select(async i =>
+        {
+            await gate.Task;
+            var response = await _factory.CreateClient().PostAsJsonAsync("/api/auth/register",
+                TestHelpers.NewUser($"sql-reg{i}@test.com", i % 2 == 0 ? "Driver" : "Owner"));
+            var auth = response.StatusCode == HttpStatusCode.Created ? await response.Content.ReadFromJsonAsync<AuthResponse>() : null;
+            return (response.StatusCode, auth);
+        }).ToList();
+        gate.SetResult();
+        var results = await Task.WhenAll(tasks);
+
+        Assert.All(results, r => Assert.Equal(HttpStatusCode.Created, r.StatusCode));
+        Assert.All(results, r => Assert.Single(r.auth!.User.Roles));
     }
 
     [SqlServerFact]

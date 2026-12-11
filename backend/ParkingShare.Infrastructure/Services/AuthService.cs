@@ -32,6 +32,11 @@ public class AuthService : IAuthService
         if (await _users.FindByEmailAsync(email) is not null)
             throw new ConflictException("An account with this email already exists.");
 
+        // Roles normally exist already (RoleSeeder at startup). This is only a fallback for a fresh database,
+        // and it runs BEFORE the user is created so a failure cannot leave a user without a role.
+        if (!await _roles.RoleExistsAsync(role))
+            await _roles.CreateAsync(new IdentityRole(role));
+
         var user = new ApplicationUser
         {
             UserName = email,
@@ -50,9 +55,6 @@ public class AuthService : IAuthService
             throw new ValidationFailedException("Registration failed.", result.Errors.Select(e => e.Description));
         }
 
-        // Roles are created on first use, so no separate seeding step is needed.
-        if (!await _roles.RoleExistsAsync(role))
-            await _roles.CreateAsync(new IdentityRole(role));
         await _users.AddToRoleAsync(user, role);
 
         return BuildResponse(user, new List<string> { role });
