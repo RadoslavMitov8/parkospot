@@ -197,12 +197,12 @@ a {
   color: var(--muted);
   margin-right: 4px;
 }
-.nav-toggle {
+.btn.nav-toggle {
   display: none;
 }
 
 @media (max-width: 860px) {
-  .nav-toggle {
+  .btn.nav-toggle {
     display: inline-flex;
     margin-left: auto;
   }
