@@ -119,7 +119,7 @@ app.UseExceptionHandler(errorApp =>
         {
             case ValidationFailedException v:
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
-                await context.Response.WriteAsJsonAsync(new { error = v.Message, errors = v.Errors });
+                await context.Response.WriteAsJsonAsync(new { error = v.Message, code = v.Code, errors = v.Errors });
                 return;
             case UnauthorizedAppException u:
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -127,7 +127,7 @@ app.UseExceptionHandler(errorApp =>
                 return;
             case ForbiddenException f:
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsJsonAsync(new { error = f.Message });
+                await context.Response.WriteAsJsonAsync(new { error = f.Message, code = f.Code });
                 return;
             case NotFoundException n:
                 context.Response.StatusCode = StatusCodes.Status404NotFound;
@@ -135,7 +135,7 @@ app.UseExceptionHandler(errorApp =>
                 return;
             case ConflictException c:
                 context.Response.StatusCode = StatusCodes.Status409Conflict;
-                await context.Response.WriteAsJsonAsync(new { error = c.Message });
+                await context.Response.WriteAsJsonAsync(new { error = c.Message, code = c.Code });
                 return;
         }
 
